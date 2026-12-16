@@ -519,6 +519,19 @@ body.ur .closing .frost .script{font-size:27px;line-height:1.9}
 .btn-line,.ev-card.dark .btn-line{color:#38220f!important;border-color:rgba(93,58,34,.85)!important;background:rgba(255,252,247,.75)!important}
 .bless-pill{background:rgba(74,44,26,.92)!important}
 section .bg{filter:none!important}
+
+/* ===== ALL cards clear transparent, NO blur/smoky, readable cream text ===== */
+.hero-top,.hero-names,.frost,.closing .frost,.fam-card,.dress-card,.faq-item{background:linear-gradient(180deg,rgba(93,58,34,.44),rgba(93,58,34,.32))!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border:1px solid rgba(231,200,122,.88)!important;box-shadow:0 14px 36px rgba(38,22,12,.18)!important;color:#fffaf0!important}
+#family .fam-card,#dress .dress-card{background:linear-gradient(180deg,rgba(93,58,34,.58),rgba(93,58,34,.48))!important}
+.hero-names h1,.hero-names .ital,.bismillah,.bismillah-sub,.frost .script,.frost p,.closing .frost .script,.closing .frost p,.fam-card h3,.dress-card h3,.cd-date{color:#fffaf0!important;text-shadow:0 2px 14px rgba(20,10,4,.85),0 1px 3px rgba(20,10,4,.9)!important}
+.hero-names .micro,.hero-date,.frost .micro,.closing .frost .micro,.fam-card .micro,.hero-names .amp{color:#ffe6ae!important;text-shadow:0 1px 8px rgba(20,10,4,.95)!important}
+.fam-card p,.dress-card p{color:#f7ecd4!important;font-weight:600!important;text-shadow:0 1px 10px rgba(20,10,4,.95)!important}
+.tile{background:rgba(38,22,12,.28)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border:1px solid rgba(231,200,122,.85)!important;box-shadow:inset 0 0 0 3px rgba(255,250,242,.08),0 8px 20px rgba(38,22,12,.18)!important}
+.tile b{color:#ffffff!important;text-shadow:0 2px 12px rgba(20,10,4,.9)!important}
+.tile span{color:#ffe6ae!important;text-shadow:0 1px 8px rgba(20,10,4,.95)!important}
+.mono{background:rgba(255,250,242,.95)!important;color:#4a2c1a!important;border:1px solid rgba(138,100,32,.6)!important}
+.name-pill{background:rgba(255,250,242,.95)!important;color:#4a2c1a!important;border-color:rgba(138,100,32,.6)!important;text-shadow:none!important}
+.heart{color:#ffe6ae!important;text-shadow:0 1px 8px rgba(20,10,4,.9)}
 </style>
 </head>
 <body>
@@ -662,7 +675,7 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const saveData=navigator.connection&&navigator.connection.saveData;
 /* music: Aaj Sajeya from 12s */
 let yt=null,ytReady=false,wantPlay=false,musicOn=false,fallback=false;
-const START=12;
+const START=52;
 function setIcon(){ $('#musicOn').style.display=musicOn?'':'none'; $('#musicOff').style.display=musicOn?'none':''; $('#musicBtn').setAttribute('aria-label',musicOn?'Turn the music off':'Turn the music on'); }
 function playMusic(){ wantPlay=true;musicOn=true;setIcon();
  if(ytReady&&yt){ try{yt.seekTo(START,true);yt.playVideo();return;}catch(e){} }
