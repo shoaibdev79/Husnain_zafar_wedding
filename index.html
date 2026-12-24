@@ -837,7 +837,7 @@ if(!reduced&&!saveData){
  }),{threshold:.45});
  $$('section.event,#hero,#closing,#greeting,#countdown').forEach(el=>sio.observe(el)); }
 /* countdown to Mehndi 7 Jan 2027 19:00 PKT */
-const target=Date.UTC(2027,0,8,14,0,0);
+const _evQ=(new URLSearchParams(location.search).get('events')||new URLSearchParams(location.search).get('event')||'').toLowerCase().split(/[,\s]+/).filter(Boolean);const _evAll=['mehndi','baraat','walima'];const _evInv=_evAll.filter(e=>_evQ.includes(e));const INVITED=_evInv.length?_evInv:_evAll;const _evTimes={mehndi:Date.UTC(2027,0,8,14,0,0),baraat:Date.UTC(2027,0,9,5,0,0),walima:Date.UTC(2027,0,10,8,0,0)};const target=_evTimes[INVITED[0]];
 function tick(){let d=Math.max(0,target-Date.now());
  const days=Math.floor(d/864e5),hrs=Math.floor(d/36e5)%24,min=Math.floor(d/6e4)%60,sec=Math.floor(d/1e3)%60;
  $('#d').textContent=days;$('#h').textContent=String(hrs).padStart(2,'0');
@@ -902,4 +902,60 @@ document.getElementById('langEn').addEventListener('click',e=>{e.stopPropagation
 document.getElementById('langUr').addEventListener('click',e=>{e.stopPropagation();setLang('ur');});
 let _saved='en';try{_saved=localStorage.getItem('invite-lang')||'en';}catch(e){}
 if(_saved==='ur')setLang('ur');
-</script></body></html>
+</script>
+<script>
+/* event-wise invitation links: ?events=mehndi / baraat / walima / baraat,walima ... bina query teenon */
+(function(){
+ var ALL=['mehndi','baraat','walima'];
+ var invited=(typeof INVITED!=='undefined'&&INVITED.length)?INVITED:ALL;
+ if(invited.length===ALL.length)return; /* purana full card bilkul waisa hi */
+ document.documentElement.setAttribute('data-events',invited.join(','));
+ var info={
+  mehndi:{en:'Mehndi',ur:'مہندی',day:'8',urDay:'۸',cdEn:'8 January 2027 · 7:00 PM onwards',cdUr:'۸ جنوری ۲۰۲۷ · شام ۷ بجے سے',meta:'Mehndi 8 Jan'},
+  baraat:{en:'Baraat',ur:'بارات',day:'9',urDay:'۹',cdEn:'9 January 2027 · 10:00 AM',cdUr:'۹ جنوری ۲۰۲۷ · صبح ۱۰ بجے',meta:'Baraat 9 Jan'},
+  walima:{en:'Walima',ur:'ولیمہ',day:'10',urDay:'۱۰',cdEn:'10 January 2027 · 1:00 PM',cdUr:'۱۰ جنوری ۲۰۲۷ · دوپہر ۱ بجے',meta:'Walima 10 Jan'}
+ };
+ /* jo invited nahi: section, greeting tab, dress-code box sab hide */
+ ALL.forEach(function(ev){
+  if(invited.indexOf(ev)>-1)return;
+  var sec=document.getElementById(ev); if(sec)sec.style.display='none';
+  document.querySelectorAll('.tabs button[data-go="'+ev+'"]').forEach(function(b){b.style.display='none';});
+ });
+ var dressCards=[].slice.call(document.querySelectorAll('#dress .dress-card'));
+ dressCards.forEach(function(card,i){ if(invited.indexOf(ALL[i])===-1)card.style.display='none'; });
+ var grid=document.querySelector('#dress .dress-grid');
+ if(grid){ if(invited.length===1)grid.classList.add('ev-single'); if(invited.length===2)grid.classList.add('ev-duo'); }
+ /* event numbering invited ke hisaab se */
+ invited.forEach(function(ev,i){
+  var num=document.querySelector('#'+ev+' .ev-top .micro');
+  if(num)num.textContent='0'+(i+1)+' / 0'+invited.length;
+ });
+ var first=info[invited[0]];
+ function applyTexts(lang){
+  var ur=lang==='ur';
+  var days=invited.map(function(ev){return ur?info[ev].urDay:info[ev].day;}).join(' · ');
+  var dateLine=days+(ur?' جنوری ۲۰۲۷':' January 2027');
+  var heroDate=document.querySelector('.hero-date'); if(heroDate)heroDate.textContent=dateLine;
+  var closingDate=document.querySelector('#closing .frost .micro'); if(closingDate)closingDate.textContent=dateLine;
+  var cdLabel=document.querySelector('#countdown .frost .micro');
+  if(cdLabel)cdLabel.textContent=ur?(first.ur+' تک باقی وقت'):('Until '+first.en);
+  var cdDate=document.querySelector('.cd-date'); if(cdDate)cdDate.textContent=ur?first.cdUr:first.cdEn;
+ }
+ applyTexts(document.body.classList.contains('ur')?'ur':'en');
+ /* language toggle ke baad bhi invited dates hi rahen */
+ if(typeof setLang==='function'){
+  var origSetLang=setLang;
+  setLang=function(l){ origSetLang(l); applyTexts(l); };
+ }
+ /* meta description invited events ke mutabiq (share preview crawler static meta parhta hai) */
+ var desc=invited.map(function(ev){return info[ev].meta;}).join(', ')+' 2027 — digital invitation, English/Urdu';
+ document.querySelectorAll('meta[name="description"],meta[property="og:description"],meta[name="twitter:description"]')
+  .forEach(function(m){m.setAttribute('content',desc);});
+})();
+</script>
+<style>
+#dress .dress-grid.ev-single{grid-template-columns:1fr!important;max-width:220px}
+#dress .dress-grid.ev-single .dress-card{grid-column:auto!important;width:auto!important}
+#dress .dress-grid.ev-duo .dress-card:nth-child(3){grid-column:auto!important;width:auto!important;justify-self:stretch}
+</style>
+</body></html>
